@@ -12,6 +12,26 @@ configs/training.cfg ──► Pipeline::fromConfig() ──► Pipeline ──�
                                      └─ <Augmentation>::fromConfig(...)          (throws on bad config)
 ```
 
+## How it is used
+
+[`tools/augment_samples.cpp`](tools/augment_samples.cpp) runs the pipeline exactly as the training data loader does, on synthetic depth maps:
+
+```cpp
+const augmentation::Pipeline pipeline =
+    augmentation::Pipeline::fromConfig(common::Config::fromFile(config_path));  // once
+
+// In each of several worker threads, for every sample:
+augmentation::Rng rng(kBaseSeed + index);  // one RNG per sample: reproducible
+common::DepthMap map = loadSample(rng);
+pipeline.apply(map, rng);                  // same const pipeline, shared by all threads
+```
+
+Everything is configured through the config file: enabling an augmentation means adding its name to `augmentations`, and the program itself doesn't change.
+
+```bash
+./build/tools/augment_samples configs/training.cfg
+```
+
 ## Repository layout
 
 ```
@@ -35,6 +55,8 @@ augmentation/                   The augmentation framework and the augmentations
   test/                         Unit tests.
 configs/
   training.cfg                  Pipeline used by the training jobs.
+tools/
+  augment_samples.cpp           Runs the pipeline the way the training data loader does.
 ```
 
 ## `common/`: shared utilities

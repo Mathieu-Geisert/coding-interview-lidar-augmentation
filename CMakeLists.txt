@@ -22,3 +22,4 @@ include(GoogleTest)
 
 add_subdirectory(common)
 add_subdirectory(augmentation)
+add_subdirectory(tools)
