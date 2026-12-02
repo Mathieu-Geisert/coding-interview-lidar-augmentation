@@ -15,7 +15,7 @@ Pipeline Pipeline::fromConfig(const common::Config& config) {
   std::vector<std::unique_ptr<Augmentation>> stages;
   for (const std::string& name : config.getOr<std::vector<std::string>>("augmentations", {})) {
     stages.push_back(makeAugmentation(name, config.scoped(name)));
-    LOG(kInfo) << "Augmentation pipeline: added '" << name << "'";
+    common::log::info("Augmentation pipeline: added '", name, "'");
   }
   return Pipeline(std::move(stages));
 }

@@ -4,10 +4,10 @@
 #include <mutex>
 #include <utility>
 
-namespace common {
+namespace common::log {
 namespace {
 
-void writeToStderr(LogLevel level, std::string_view message) {
+void writeToStderr(Level level, std::string_view message) {
   std::cerr << '[' << toString(level) << "] " << message << '\n';
 }
 
@@ -16,35 +16,35 @@ std::mutex& sinkMutex() {
   return mutex;
 }
 
-LogSink& currentSink() {
-  static LogSink sink = writeToStderr;
+Sink& currentSink() {
+  static Sink sink = writeToStderr;
   return sink;
 }
 
 }  // namespace
 
-std::string_view toString(LogLevel level) {
+std::string_view toString(Level level) {
   switch (level) {
-    case LogLevel::kDebug:
+    case Level::kDebug:
       return "DEBUG";
-    case LogLevel::kInfo:
+    case Level::kInfo:
       return "INFO";
-    case LogLevel::kWarning:
+    case Level::kWarning:
       return "WARNING";
-    case LogLevel::kError:
+    case Level::kError:
       return "ERROR";
   }
   return "UNKNOWN";
 }
 
-LogSink setLogSink(LogSink sink) {
+Sink setSink(Sink sink) {
   std::lock_guard lock(sinkMutex());
-  return std::exchange(currentSink(), sink ? std::move(sink) : LogSink(writeToStderr));
+  return std::exchange(currentSink(), sink ? std::move(sink) : Sink(writeToStderr));
 }
 
-void log(LogLevel level, std::string_view message) {
+void write(Level level, std::string_view message) {
   std::lock_guard lock(sinkMutex());
   currentSink()(level, message);
 }
 
-}  // namespace common
+}  // namespace common::log

@@ -4,44 +4,53 @@
 #include <sstream>
 #include <string_view>
 
-namespace common {
+/// Logging. Each call writes one line, made of its arguments streamed one after the other:
+///
+///     common::log::warn("Dropped ", count, " packets from ", sensor);
+namespace common::log {
 
-enum class LogLevel { kDebug, kInfo, kWarning, kError };
+enum class Level { kDebug, kInfo, kWarning, kError };
 
-std::string_view toString(LogLevel level);
+std::string_view toString(Level level);
 
-using LogSink = std::function<void(LogLevel level, std::string_view message)>;
+using Sink = std::function<void(Level level, std::string_view message)>;
 
-/// Replaces the process-wide log sink and returns the previous one.
-/// The default sink writes to stderr. Thread-safe.
-LogSink setLogSink(LogSink sink);
+/// Replaces the process-wide sink and returns the previous one. The default sink writes to stderr.
+/// Thread-safe.
+Sink setSink(Sink sink);
 
-/// Sends `message` to the current sink. Thread-safe.
-void log(LogLevel level, std::string_view message);
+/// Sends one line to the current sink. Thread-safe.
+void write(Level level, std::string_view message);
 
 namespace detail {
 
-/// Accumulates one streamed log line and emits it on destruction.
-class LogLine {
- public:
-  explicit LogLine(LogLevel level) : level_(level) {}
-  LogLine(const LogLine&) = delete;
-  LogLine& operator=(const LogLine&) = delete;
-  ~LogLine() { log(level_, stream_.view()); }
-
-  template <typename T>
-  LogLine& operator<<(const T& value) {
-    stream_ << value;
-    return *this;
-  }
-
- private:
-  LogLevel level_;
-  std::ostringstream stream_;
-};
+template <typename... Args>
+void write(Level level, const Args&... args) {
+  std::ostringstream message;
+  (message << ... << args);
+  log::write(level, message.view());
+}
 
 }  // namespace detail
-}  // namespace common
 
-/// Streams one log line: `LOG(kWarning) << "Dropped " << count << " packets";`
-#define LOG(level) ::common::detail::LogLine(::common::LogLevel::level)
+template <typename... Args>
+void debug(const Args&... args) {
+  detail::write(Level::kDebug, args...);
+}
+
+template <typename... Args>
+void info(const Args&... args) {
+  detail::write(Level::kInfo, args...);
+}
+
+template <typename... Args>
+void warn(const Args&... args) {
+  detail::write(Level::kWarning, args...);
+}
+
+template <typename... Args>
+void error(const Args&... args) {
+  detail::write(Level::kError, args...);
+}
+
+}  // namespace common::log

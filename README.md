@@ -20,7 +20,7 @@ common/                         Shared utilities, usable by any module.
     grid.hpp                    Grid<T>: dense row-major 2D grid.
     depth_map.hpp               DepthMap, kNoReturn, isValidDepth().
     config.hpp                  Config: typed key/value configuration.
-    logging.hpp                 LOG(level) macro and pluggable log sink.
+    logging.hpp                 log::debug/info/warn/error, pluggable log sink.
     math.hpp                    Integer helpers: positiveMod(), ceilDiv().
   src/                          Implementations.
   test/                         Unit tests.
@@ -96,11 +96,12 @@ Parsing is strict: `12abc` is not a valid `int`, duplicate keys and malformed li
 ### Logging (`logging.hpp`)
 
 ```cpp
-LOG(kInfo) << "Loaded " << count << " samples";
-LOG(kWarning) << "Dropped packet " << id;
+common::log::info("Loaded ", count, " samples");
+common::log::warn("Dropped packet ", id);
 ```
 
-Levels are `kDebug`, `kInfo`, `kWarning` and `kError`. Output goes to stderr by default; `common::setLogSink()` redirects it, for example to capture logs in a test.
+Each call writes one line, made of its arguments streamed one after the other. `debug`, `info`, `warn` and `error` set the level.
+Output goes to stderr by default; `common::log::setSink()` redirects it, for example to capture logs in a test.
 Never write to `std::cout` / `std::cerr` directly.
 
 ### Math helpers (`math.hpp`)
