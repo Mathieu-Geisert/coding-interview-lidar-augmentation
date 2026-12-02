@@ -24,6 +24,9 @@ void Pipeline::apply(common::DepthMap& map, Rng& rng) const {
   for (const auto& stage : stages_) {
     stage->apply(map, rng);
   }
+  if (ring_shift_augmenter_ != nullptr) {
+    ring_shift_augmenter_->doRingWalkShift(map);
+  }
 }
 
 }  // namespace augmentation

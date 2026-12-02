@@ -15,6 +15,7 @@
 #include <thread>
 #include <vector>
 
+#include "augmentation/lidar_augmenter.hpp"
 #include "augmentation/pipeline.hpp"
 #include "common/config.hpp"
 #include "common/depth_map.hpp"
@@ -45,9 +46,14 @@ std::size_t countValidPixels(const common::DepthMap& map) {
 }
 
 void run(const std::filesystem::path& config_path) {
-  const augmentation::Pipeline pipeline =
+  augmentation::Pipeline pipeline =
       augmentation::Pipeline::fromConfig(common::Config::fromFile(config_path));
   common::log::info("Pipeline with ", pipeline.size(), " stages from ", config_path.string());
+
+  augmentation::LidarAugmenter ring_shift;
+  if (ring_shift.loadConfig("configs/ring_shift.cfg") && ring_shift.validate()) {
+    pipeline.setRingShiftAugmenter(&ring_shift);
+  }
 
   std::atomic<std::size_t> next_sample = 0;
   std::atomic<std::size_t> valid_pixels = 0;
