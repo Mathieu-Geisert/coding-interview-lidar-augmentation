@@ -1,21 +1,11 @@
 # Contributing
 
-## Adding an augmentation
-
-1. Implement `augmentation::Augmentation` in `augmentation/include/augmentation/<name>.hpp` and `augmentation/src/<name>.cpp`.
-2. Add a `static fromConfig(const common::Config&)` factory that reads the augmentation's parameters.
-   Invalid parameters throw at construction time, so a bad config fails when the pipeline is built, not in the middle of training.
-3. Register it in `augmentation/src/factory.cpp`.
-4. Enable it from a pipeline config in `configs/`.
-
-`apply()` is `const`.
-One augmentation instance is shared by every sample, and by every data-loader thread.
+The [README](README.md) describes what already exists in the repository and how to add an augmentation. Read it first.
 
 ## Conventions
 
-- Configuration goes through `common::Config` (`common/config.hpp`).
-- Logging goes through `LOG(level)` (`common/logging.hpp`), never `std::cout` / `std::cerr`.
-- Check `common/` before writing a helper; if a helper is generic, add it there rather than in a `.cpp`.
-- Depth semantics are documented in `common/depth_map.hpp`.
+- Reuse what is in `common/`: configuration through `common::Config`, logging through `LOG(level)`, depth checks through `common::isValidDepth`, and the math helpers. Don't add a parallel mechanism.
+- New augmentations implement `augmentation::Augmentation` and are registered in the factory. `Pipeline` does not special-case any augmentation.
+- Invalid configuration throws when the object is built; it is never silently replaced by a default.
 - Formatting: `clang-format` with the repository `.clang-format`.
 - Every change comes with unit tests next to the code it tests.
