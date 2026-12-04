@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "augmentation/augmentation.hpp"
+#include "augmentation/lidar_augmenter.hpp"
 #include "common/config.hpp"
 
 namespace augmentation {
@@ -28,8 +29,12 @@ class Pipeline {
 
   std::size_t size() const { return stages_.size(); }
 
+  // Optional ring shift, applied after all the other stages.
+  void setRingShiftAugmenter(LidarAugmenter* augmenter) { ring_shift_augmenter_ = augmenter; }
+
  private:
   std::vector<std::unique_ptr<Augmentation>> stages_;
+  LidarAugmenter* ring_shift_augmenter_ = nullptr;
 };
 
 }  // namespace augmentation
